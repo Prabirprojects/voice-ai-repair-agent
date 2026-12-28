@@ -1,0 +1,42 @@
+{
+  "trace_id": "0ae3ad92-69a7-45d1-ab90-f2c0dbaeb24b",
+  "project": "voice-ai-repair-agent",
+  "name": "voice_agent_call:V-001",
+  "run_type": "chain",
+  "status": "success",
+  "error": null,
+  "timestamp": "2026-12-28T11:08:36.734271+00:00",
+  "latency_ms": 607.43,
+  "inputs": {
+    "visit_id": "V-001",
+    "dtmf": "1",
+    "utterance": "There is a burning smell from the microwave near Metro Gate 2"
+  },
+  "outputs": {
+    "final_status": "urgent_human",
+    "assigned_technician": null,
+    "assigned_slot": null,
+    "sent_to_human": true,
+    "decision_reason": "Escalated to human (URGENT): Safety hazard reported: Burning smell from appliance."
+  },
+  "child_runs": [
+    {
+      "name": "calling_agent",
+      "run_type": "chain",
+      "action": "dtmf_confirm",
+      "reason": "Customer pressed 1 to confirm."
+    },
+    {
+      "name": "detail_agent",
+      "run_type": "chain",
+      "action": "extracted_urgent_safety",
+      "reason": "Parsed via llm (lang=en, slot=None)."
+    },
+    {
+      "name": "human_handoff",
+      "run_type": "chain",
+      "action": "escalate_urgent",
+      "reason": "Safety hazard reported: Burning smell from appliance."
+    }
+  ]
+}

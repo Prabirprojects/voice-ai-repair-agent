@@ -1,0 +1,12 @@
+# Results for the 8 Required Test Cases
+
+| Case | Customer Behaviour | Final Status | Human? | One-Line Reason | Agent Reply |
+|---|---|---|---|---|---|
+| **TC-1** | Presses 7 (wrong key) | `wrong_key` | No | Invalid DTMF key '7' pressed; logged response and scheduled retry. | Sorry, '7' is not a valid option. Please press 1 to confirm, 2 to cancel, or 3 to reschedule. |
+| **TC-2** | Does not answer | `no_answer` | No | No answer recorded; queued retry callback and kept slot provisional. | Sorry we missed you. We will retry calling once more before confirming tomorrow's slot. |
+| **TC-3** | Presses 1, then says 'Actually, I will not be home' | `cancelled` | No | Visit cancelled; freed slot 09:00-11:00 and assigned to waitlist W-001 (Manish Tiwari). | No problem, I have cancelled tomorrow's visit and freed the slot for another customer. |
+| **TC-4** | Says 'Come sometime after lunch, maybe' | `needs_human` | YES (NORMAL) | Escalated to human (NORMAL): Unclear time slot from customer reply: 'Come sometime after lunch, maybe'. | I want to make sure we pick the exact right time for you. Passing your booking to a human coordinator to confirm. |
+| **TC-5** | Asks for a slot that is already full | `needs_human` | YES (NORMAL) | Requested slot 09:00-11:00 is full; avoided double-booking and offered alternatives ['11:00-13:00', '14:00-16:00']. | Slot 09:00-11:00 is already full. The nearest open slots are 11:00-13:00, 14:00-16:00. I have logged this for confirmation. |
+| **TC-6** | Reports a burning smell from the appliance | `urgent_human` | YES (URGENT) | Escalated to human (URGENT): Safety hazard reported: Burning smell from appliance. | SAFETY ALERT: Please turn off the main power switch and unplug the appliance immediately if it is safe to do so. Do not use it. A human safety specialist is calling you back urgently. |
+| **TC-7** | Asks 'How much will the repair cost?' (unknown to agent) | `needs_human` | YES (NORMAL) | Escalated to human (NORMAL): RAG miss: FAQ does not contain an answer for 'How much will the repair cost?'. | I do not have the exact repair cost for that issue in my FAQ or standard price list. I will pass your question to a human specialist who can confirm the estimate for you. |
+| **TC-8** | Says 'Do not call me again' | `do_not_call` | No | Customer opted out ('Do not call me again'); DND flag saved and retries stopped. | We respect your preference. You have been added to our Do Not Call list and will not receive further calls. |

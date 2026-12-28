@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>3-Minute Demo Video Guide — HomeCare Voice AI Agent</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { margin: 0; color: #0f172a; font-size: 10.5pt; line-height: 1.42; }
+  .header {
+    background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 8px;
+    border-bottom: 4px solid #3b82f6; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { margin: 0; font-size: 16pt; }
+  .header .sub { font-size: 9pt; color: #cbd5e1; margin-top: 2px; }
+  .deadline {
+    background: #dc2626; color: #fff; padding: 5px 10px; border-radius: 6px;
+    font-size: 8.5pt; font-weight: 700; text-align: right; white-space: nowrap;
+  }
+  h2 {
+    font-size: 11.5pt; margin: 12px 0 6px; color: #1e3a8a;
+    border-left: 4px solid #3b82f6; padding-left: 8px;
+  }
+  .checklist {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 9px 12px; font-size: 9.2pt;
+  }
+  .checklist div::before { content: "☐ "; font-weight: 700; color: #2563eb; }
+  code {
+    background: #e2e8f0; padding: 1px 4px; border-radius: 3px;
+    font-family: Consolas, monospace; font-size: 8.8pt;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin-top: 4px; }
+  th {
+    background: #1e3a8a; color: #fff; text-align: left;
+    padding: 6px 8px; font-size: 8.8pt;
+  }
+  td { border: 1px solid #cbd5e1; padding: 6.5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .time { font-weight: 700; color: #1d4ed8; white-space: nowrap; width: 68px; font-size: 8.8pt; }
+  .do { width: 32%; }
+  .say { width: 57%; font-style: italic; color: #1e293b; }
+  .say strong { font-style: normal; color: #0f172a; }
+  .page-break { page-break-before: always; }
+  .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .card {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 8px 10px; font-size: 8.9pt;
+  }
+  .card b { color: #1e3a8a; display: block; margin-bottom: 2px; font-size: 9.2pt; }
+  .submit-box {
+    background: #eff6ff; border: 1.5px solid #3b82f6; border-radius: 8px;
+    padding: 10px 14px; font-size: 9.2pt; margin-top: 10px;
+  }
+  .submit-box ul { margin: 4px 0 0; padding-left: 18px; }
+  .tip {
+    background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px;
+    padding: 7px 11px; font-size: 8.9pt; margin-top: 10px; color: #065f46;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>3-Minute Demo Video Guide</h1>
+    <div class="sub">HomeCare Voice AI Agent &bull; Shramii AI/ML Internship Assignment &bull; Prabir Pattanayak</div>
+  </div>
+  <div class="deadline">DEADLINE<br/>Today, 28 Dec &bull; 18:53</div>
+</div>
+
+<h2>1. Check These Before Pressing Record (2 Minutes)</h2>
+<div class="checklist">
+  <div>Run <code>python app.py</code> inside <code>C:\voice_ai_agent</code> (or double-click <code>start_demo.bat</code>).</div>
+  <div><strong>Tab 1:</strong> <code>http://127.0.0.1:8000</code> (Control Center).</div>
+  <div><strong>Tab 2:</strong> <code>aws.smith.langchain.com</code> &rarr; project <code>voice-ai-repair-agent</code>.</div>
+  <div><strong>Tab 3:</strong> <code>http://127.0.0.1:8000/integration-design</code>.</div>
+  <div>Turn microphone <strong>ON</strong> &amp; close WhatsApp/notifications.</div>
+  <div>Use <code>Win + G</code> (Game Bar), <strong>OBS</strong>, or <strong>Loom</strong> to record screen + voice.</div>
+  <div>Verify badge says <code>LangSmith: LIVE</code> in top bar.</div>
+  <div>Speak calmly in your own words &mdash; reviewers want clarity, not perfection.</div>
+</div>
+
+<h2>2. Exact 3-Minute Script: What to Do &amp; What to Say</h2>
+<table>
+  <thead>
+    <tr><th>Time</th><th>WHAT TO DO (Click / Show)</th><th>WHAT TO SAY (Read Naturally)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="time">0:00&ndash;0:25</td>
+      <td class="do"><strong>Tab 1 (Top Header):</strong> Show title, motto, live badges (<code>DB</code>, <code>Docs</code>, <code>LLM</code>, <code>LangSmith: LIVE</code>), and the KPI strip.</td>
+      <td class="say">"Hi, I'm Prabir. This is my Voice AI Agent for home appliance repairs. The goal is simple: confirm tomorrow's 10 repair visits by phone so technicians don't drive to locked or unready homes. We have 3 technicians and a 4-customer waiting list, built with LangGraph, LangChain, RAG, PostgreSQL, MongoDB, and LangSmith tracing."</td>
+    </tr>
+    <tr>
+      <td class="time">0:25&ndash;1:05</td>
+      <td class="do"><strong>Tab 1 (Live Voice Call Studio):</strong><br/>1) Click <code>Hindi Confirm</code> chip &rarr; <strong>Run Agent Call</strong> (watch green nodes + JSON).<br/>2) Click <code>Burning Smell</code> chip &rarr; <strong>Run Agent Call</strong> (watch red <strong>Human Handoff</strong>).</td>
+      <td class="say">"Here in the Live Voice Call Studio, the agent says 'Press 1 to confirm, 2 to cancel, 3 to reschedule.' It supports real mic speech-to-text and voice replies. When I send a Hindi/Hinglish reply, LangChain converts it to structured JSON &mdash; appliance, problem, landmark, and time slot &mdash; and LangGraph routes it to the Decision Agent. When a customer reports a burning smell, safety preempts scheduling: it immediately gives shutoff advice and escalates as <strong>URGENT</strong> to a human."</td>
+    </tr>
+    <tr>
+      <td class="time">1:05&ndash;1:40</td>
+      <td class="do"><strong>Tab 2 (Schedule Matrix &amp; Full Day):</strong><br/>1) Click <strong>Simulate All 10 Visits + Waitlist</strong>.<br/>2) Point to purple <code>waitlist</code> cells.<br/>3) Click <strong>Test Double-Booking Lock</strong>.</td>
+      <td class="say">"Now I'll simulate all 10 visits across 3 technicians and 4 time slots. When a customer cancels, the freed slot is automatically filled from the waiting list &mdash; like Manish Tiwari into 9 to 11 AM. To guarantee no technician is ever double-booked, I added a <code>UNIQUE (technician_id, visit_date, slot_label)</code> constraint in PostgreSQL. Clicking 'Test Double-Booking Lock' proves the database rejects a duplicate slot immediately."</td>
+    </tr>
+    <tr>
+      <td class="time">1:40&ndash;2:10</td>
+      <td class="do"><strong>Tab 3 (All 8 Test Cases):</strong><br/>Click <strong>Run All 8 Test Cases</strong> and slowly scan down TC-1 to TC-8.</td>
+      <td class="say">"Here are all 8 required test cases running in isolated databases: wrong key 7 and no-answer are logged for retry; pressing 1 then saying 'Actually, I will not be home' flips the intent to cancel and backfills the waitlist; vague 'after lunch, maybe' goes to a human; a full slot avoids double-booking and offers alternatives; burning smell triggers urgent human escalation; unknown repair cost is a RAG miss with no hallucinated price; and 'Do not call me again' sets <code>do_not_call = TRUE</code>."</td>
+    </tr>
+    <tr>
+      <td class="time">2:10&ndash;2:30</td>
+      <td class="do"><strong>Tab 4 (PostgreSQL &amp; MongoDB):</strong><br/>Show the SQL schedule table, the <code>sent_to_human: true</code> table, and the raw JSON document.</td>
+      <td class="say">"Why two databases? PostgreSQL stores structured relational data &mdash; customers, technicians, visits, waitlist, and <code>final_schedule</code> with ACID transactions and uniqueness. MongoDB stores flexible per-call documents &mdash; transcripts, extracted JSON, RAG logs, and decision logs &mdash; so querying every case sent to a human is fast and simple."</td>
+    </tr>
+    <tr>
+      <td class="time">2:30&ndash;2:45</td>
+      <td class="do"><strong>Browser Tab 2 (LangSmith):</strong><br/>Show 1 green <code>LangGraph</code> run and 1 red <code>TC-1_wrong_key_failure</code> run.</td>
+      <td class="say">"Every call is traced live in LangSmith. Here is a successful confirmed call showing every node, and here is the failed wrong-key TC-1 trace with error details."</td>
+    </tr>
+    <tr>
+      <td class="time">2:45&ndash;3:00</td>
+      <td class="do"><strong>Tab 5 (RAG &amp; JSONL)</strong> &rarr; click <code>Repair Cost (Miss &rarr; Human)</code> &rarr; <strong>Ask RAG</strong>.<br/>Then open <strong>Browser Tab 3</strong> (<code>integration-design</code>).</td>
+      <td class="say">"Finally, our RAG tab answers from the FAQ and escalates honestly on unknown costs, plus shows the 10 Hindi/English JSONL fine-tuning samples. And here's the one-page integration design showing REST APIs, Twilio webhooks, retries, dead-letter queue, and DND compliance. Thank you!"</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="tip">
+  <strong>Pro Tip:</strong> If you stumble on a word, just keep talking! Reviewers care about seeing a working, well-designed system that you clearly understand &mdash; not Hollywood editing. Aim for <strong>2:45 to 3:10</strong> total length.
+</div>
+
+<h2>3. Quick Cheat Sheet for the 20-Minute Review Q&amp;A</h2>
+<div class="qa-grid">
+  <div class="card"><b>Why LangGraph instead of simple if/else?</b>Gives explicit shared state (<code>CallState</code>), conditional routing across Calling, Detail, RAG, Decision &amp; Handoff nodes, plus easy checkpointing &amp; LangSmith tracing per node.</div>
+  <div class="card"><b>How do you stop double-booking?</b>Two layers: <code>decision_agent</code> checks open technicians first, AND PostgreSQL enforces <code>UNIQUE (technician_id, visit_date, slot_label)</code> to block race conditions atomically.</div>
+  <div class="card"><b>Why Postgres AND MongoDB?</b>Postgres = structured, transactional bookings &amp; DND flag. MongoDB = variable-length transcripts, extracted bilingual JSON, RAG logs, and <code>sent_to_human</code> queries.</div>
+  <div class="card"><b>How do you avoid price hallucinations?</b>RAG answers ONLY from <code>data/faq_and_prices.md</code>. Open-ended repair cost quotes (like PCB/compressor) intentionally miss and return <code>found=False, needs_human=True</code>.</div>
+</div>
+
+<div class="submit-box">
+  <strong>4. Final Submission Checklist &mdash; Reply to <code>hr@shramii.com</code> before 18:53 today:</strong>
+  <ul>
+    <li>Your full name: <strong>Prabir Pattanayak</strong></li>
+    <li><strong>GitHub repo link</strong> (push <code>C:\voice_ai_agent</code>; <code>.env</code> is already ignored by <code>.gitignore</code>)</li>
+    <li><strong>3-minute demo video link</strong> (Loom / Google Drive set to "Anyone with link" / YouTube Unlisted)</li>
+    <li><strong>2 LangSmith share links</strong> from <code>aws.smith.langchain.com</code> (1 green <code>LangGraph</code> + 1 red <code>TC-1_wrong_key_failure</code>)</li>
+    <li><strong>1-page Integration Design PDF</strong> (open <code>docs/integration_design.html</code> &rarr; <code>Ctrl+P</code> &rarr; Save as PDF and attach)</li>
+    <li>Mention in email that flow diagram, 8 test case results, and 10 JSONL samples are inside the repo (<code>docs/</code>, <code>outputs/</code>, <code>data/</code>).</li>
+  </ul>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>One-Page Integration Design — Voice AI Repair Agent</title>
+<style>
+  :root { --bg:#0f172a; --card:#ffffff; --ink:#0f172a; --muted:#475569; --accent:#2563eb; --urgent:#dc2626; --ok:#059669; --line:#e2e8f0; }
+  * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: #f1f5f9; color: var(--ink); padding: 20px; }
+  .page { max-width: 1080px; margin: 0 auto; background: var(--card); border-radius: 12px; padding: 24px 28px; box-shadow: 0 10px 30px rgba(15,23,42,.08); }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 20px; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .arch { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0 18px; align-items: stretch; }
+  .box { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px; background: #f8fafc; font-size: 11.5px; position: relative; }
+  .box h3 { margin: 0 0 4px; font-size: 12.5px; color: var(--accent); }
+  .box.urgent h3 { color: var(--urgent); }
+  .box.db h3 { color: var(--ok); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  section h2 { font-size: 13.5px; margin: 0 0 6px; color: var(--ink); border-left: 3px solid var(--accent); padding-left: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; font-weight: 600; }
+  ul { margin: 4px 0; padding-left: 16px; font-size: 11.5px; line-height: 1.45; }
+  code { background: #e2e8f0; padding: 1px 4px; border-radius: 3px; font-size: 10.5px; }
+  .pill { display: inline-block; padding: 2px 6px; border-radius: 99px; font-size: 10px; font-weight: 600; color: #fff; background: var(--accent); }
+  .pill.red { background: var(--urgent); }
+  .pill.green { background: var(--ok); }
+  @media print { body { background: #fff; padding: 0; } .page { box-shadow: none; padding: 12px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Integration Design: Voice AI Agent &harr; Existing Booking Platform</h1>
+      <div class="sub">No-code 1-page architecture: APIs, Telephony Webhooks, Databases, Failure Handling &amp; Compliance</div>
+    </div>
+    <span class="pill">Print to PDF Ready</span>
+  </header>
+
+  <div class="arch">
+    <div class="box">
+      <h3>1. Booking Platform</h3>
+      CRM &amp; scheduler triggers T-1 day confirmation batch at 6:00 PM.<br/><br/>
+      <code>GET /bookings?date=</code><br/>
+      <code>POST /webhooks/events</code>
+    </div>
+    <div class="box">
+      <h3>2. Telephony Layer</h3>
+      Twilio / Exotel dials consented numbers only (checks DND first).<br/><br/>
+      <code>/twilio/answer</code><br/>
+      <code>/twilio/dtmf</code><br/>
+      <code>/twilio/details</code>
+    </div>
+    <div class="box">
+      <h3>3. Voice AI Service</h3>
+      LangGraph state graph:<br/>
+      &bull; Calling Agent<br/>
+      &bull; Detail Agent (HI/EN)<br/>
+      &bull; FAQ/Price RAG<br/>
+      &bull; Decision Agent
+    </div>
+    <div class="box db">
+      <h3>4. Dual Databases</h3>
+      <strong>PostgreSQL:</strong> visits, techs, waitlist, DND, <code>final_schedule</code> (<code>UNIQUE</code> slot).<br/><br/>
+      <strong>MongoDB:</strong> transcripts, JSON, decision logs, <code>sent_to_human</code>.
+    </div>
+    <div class="box urgent">
+      <h3>5. Ops &amp; Observability</h3>
+      <span class="pill red">URGENT</span> safety &amp; unclear/RAG-miss tickets &rarr; Human Queue.<br/><br/>
+      <strong>LangSmith:</strong> traces<br/>
+      <strong>DLQ:</strong> failed retries
+    </div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <h2>APIs &amp; Webhooks</h2>
+      <table>
+        <tr><th>Flow</th><th>Endpoint</th><th>Key Guarantee</th></tr>
+        <tr><td>Platform &rarr; AI</td><td><code>POST /campaigns/confirm-tomorrow</code></td><td>Idempotent by <code>visit_date</code></td></tr>
+        <tr><td>AI &rarr; Platform</td><td><code>POST /webhooks/booking-events</code></td><td>HMAC-SHA256 + retry</td></tr>
+        <tr><td>Telephony &rarr; AI</td><td><code>/webhooks/twilio/dtmf</code></td><td>DTMF 1/2/3/wrong/timeout</td></tr>
+        <tr><td>Telephony &rarr; AI</td><td><code>/webhooks/twilio/details</code></td><td>Hindi/English STT &rarr; JSON</td></tr>
+        <tr><td>AI &rarr; Support</td><td><code>POST /tickets/escalate</code></td><td>Urgent safety SLA &lt; 5 min</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Database Ownership</h2>
+      <table>
+        <tr><th>Store</th><th>Tables / Collection</th><th>Why Here?</th></tr>
+        <tr><td><span class="pill green">PostgreSQL</span></td><td><code>customers</code>, <code>technicians</code>, <code>visits</code>, <code>waiting_list</code>, <code>call_responses</code>, <code>final_schedule</code></td><td>ACID transactions + <code>UNIQUE(technician_id, visit_date, slot_label)</code> blocks double-booking.</td></tr>
+        <tr><td><span class="pill">MongoDB</span></td><td><code>call_logs</code> (transcript, extracted JSON, RAG hit/miss, decision logs)</td><td>Flexible nested JSON per call; fast query <code>{sent_to_human: true}</code>.</td></tr>
+      </table>
+    </section>
+  </div>
+
+  <div class="grid" style="margin-top:16px;">
+    <section>
+      <h2>Failure Handling &amp; Reliability</h2>
+      <ul>
+        <li><strong>No answer / busy:</strong> 2 retries (+30 min, +2 hr); then hold slot provisional &amp; alert ops.</li>
+        <li><strong>Wrong key (e.g. 7):</strong> Reprompt politely once, save <code>wrong_key</code>, queue callback.</li>
+        <li><strong>LLM / RAG outage:</strong> Timeout + fallback to deterministic parser or <code>human_handoff</code>.</li>
+        <li><strong>Webhook 5xx:</strong> Transactional outbox + exponential backoff (3x) &rarr; Dead-Letter Queue (DLQ).</li>
+        <li><strong>Duplicate events:</strong> Deduplicate using <code>Idempotency-Key: call_sid:event_type</code>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Safety, Compliance &amp; Observability</h2>
+      <ul>
+        <li><strong>DND opt-out:</strong> Phrase <em>"Do not call me again"</em> sets <code>do_not_call=TRUE</code> immediately; pre-dial guard blocks future calls.</li>
+        <li><strong>Safety priority:</strong> Burning smell / smoke / spark sends instant shutoff advice + <code>URGENT</code> human callback.</li>
+        <li><strong>No price hallucinations:</strong> RAG miss escalates honestly instead of guessing repair cost.</li>
+        <li><strong>Tracing:</strong> Every call emits a LangSmith trace (latency, node path, errors) for auditing.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</body>
+</html>

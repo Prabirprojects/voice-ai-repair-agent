@@ -1,0 +1,42 @@
+{
+  "trace_id": "87db5033-025f-44d2-99ee-86598c14678b",
+  "project": "voice-ai-repair-agent",
+  "name": "voice_agent_call:V-001",
+  "run_type": "chain",
+  "status": "success",
+  "error": null,
+  "timestamp": "2026-12-28T11:09:00.344778+00:00",
+  "latency_ms": 530.83,
+  "inputs": {
+    "visit_id": "V-001",
+    "dtmf": "1",
+    "utterance": "Mera AC cooling nahi kar raha hai, main Shiv Mandir ke paas rehta hoon, subah 9 se 11 baje aa jao."
+  },
+  "outputs": {
+    "final_status": "confirmed",
+    "assigned_technician": "Ravi Sharma",
+    "assigned_slot": "09:00-11:00",
+    "sent_to_human": false,
+    "decision_reason": "Assigned Ravi Sharma (T-1) to 09:00-11:00 (confirmed)."
+  },
+  "child_runs": [
+    {
+      "name": "calling_agent",
+      "run_type": "chain",
+      "action": "dtmf_confirm",
+      "reason": "Customer pressed 1 to confirm."
+    },
+    {
+      "name": "detail_agent",
+      "run_type": "chain",
+      "action": "extracted_confirm",
+      "reason": "Parsed via llm (lang=hi, slot=09:00-11:00)."
+    },
+    {
+      "name": "decision_agent",
+      "run_type": "chain",
+      "action": "assigned_slot",
+      "reason": "Assigned Ravi Sharma (T-1) to 09:00-11:00 (confirmed)."
+    }
+  ]
+}

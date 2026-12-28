@@ -1,0 +1,30 @@
+{
+  "trace_id": "35915af1-79b8-4cf2-a1ba-23e6ddf7ad51",
+  "project": "voice-ai-repair-agent",
+  "name": "voice_agent_call:V-002",
+  "run_type": "chain",
+  "status": "error",
+  "error": "Invalid DTMF key '7' pressed; logged response and scheduled retry.",
+  "timestamp": "2026-12-28T11:09:29.048279+00:00",
+  "latency_ms": 4.45,
+  "inputs": {
+    "visit_id": "V-002",
+    "dtmf": "7",
+    "utterance": ""
+  },
+  "outputs": {
+    "final_status": "wrong_key",
+    "assigned_technician": null,
+    "assigned_slot": null,
+    "sent_to_human": false,
+    "decision_reason": "Invalid DTMF key '7' pressed; logged response and scheduled retry."
+  },
+  "child_runs": [
+    {
+      "name": "calling_agent",
+      "run_type": "chain",
+      "action": "wrong_key",
+      "reason": "Invalid DTMF key '7'; saved and marked for retry."
+    }
+  ]
+}

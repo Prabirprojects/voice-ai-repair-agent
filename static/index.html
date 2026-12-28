@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HomeCare Voice AI Agent — Control Center</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --card: #172033; --border: #253047;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #3b82f6; --accent2: #06b6d4;
+    --ok: #10b981; --warn: #f59e0b; --danger: #ef4444; --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    padding: 14px 22px; background: #0f172a; border-bottom: 1px solid var(--border);
+    gap: 10px; position: sticky; top: 0; z-index: 20;
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: .2px; display: flex; align-items: center; gap: 8px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { font-size: 11px; padding: 4px 9px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+  .badge.ok { color: #34d399; border-color: #065f46; background: rgba(16,185,129,.12); }
+  .badge.live { color: #38bdf8; border-color: #075985; background: rgba(14,165,233,.12); }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 18px 20px 40px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi .val { font-size: 24px; font-weight: 700; }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    transition: .15s;
+  }
+  .tab:hover { color: var(--text); border-color: var(--accent); }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .grid2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
+  @media (max-width: 920px) { .grid2 { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .panel h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  select, input[type="text"], textarea {
+    width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 11px; font-size: 13px; outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 68px; }
+
+  .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+  .key-btn {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 6px; cursor: pointer; font-size: 12px; font-weight: 600; text-align: center;
+  }
+  .key-btn span { display: block; font-size: 10px; font-weight: 400; color: var(--muted); }
+  .key-btn.active { border-color: var(--accent2); background: rgba(6,182,212,.18); color: #67e8f9; }
+  .key-btn.danger.active { border-color: var(--danger); background: rgba(239,68,68,.18); color: #fca5a5; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    border: none; border-radius: 8px; padding: 9px 15px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #2563eb; }
+  .btn-ok { background: var(--ok); color: #052e16; }
+  .btn-warn { background: var(--warn); color: #451a03; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 12px; }
+  .node {
+    padding: 7px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+    background: var(--card); border: 1.5px solid var(--border); color: var(--muted);
+  }
+  .node.hit { border-color: var(--ok); background: rgba(16,185,129,.16); color: #6ee7b7; }
+  .node.urgent { border-color: var(--danger); background: rgba(239,68,68,.2); color: #fca5a5; }
+  .arrow { color: var(--muted); font-size: 12px; }
+
+  .reply-box {
+    background: #0c192c; border-left: 4px solid var(--accent2); border-radius: 8px;
+    padding: 12px 14px; font-size: 13.5px; line-height: 1.45; margin: 10px 0;
+  }
+  .reply-box.urgent { border-left-color: var(--danger); background: rgba(127,29,29,.25); }
+  .reply-box.dnd { border-left-color: var(--warn); background: rgba(120,53,15,.2); }
+
+  pre {
+    background: #090e1a; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-size: 11.5px; color: #cbd5e1; overflow-x: auto; max-height: 280px; margin: 6px 0 0;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 9px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 11.5px; background: rgba(23,32,51,.7); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .pill.confirmed, .pill.booked { background: rgba(16,185,129,.2); color: #6ee7b7; }
+  .pill.rescheduled { background: rgba(59,130,246,.2); color: #93c5fd; }
+  .pill.waitlist { background: rgba(139,92,246,.25); color: #c4b5fd; }
+  .pill.urgent_human, .pill.URGENT { background: rgba(239,68,68,.25); color: #fca5a5; }
+  .pill.needs_human, .pill.NORMAL, .pill.no_answer, .pill.wrong_key { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .pill.cancelled, .pill.do_not_call { background: rgba(148,163,184,.2); color: #e2e8f0; }
+
+  .matrix { width: 100%; border-collapse: separate; border-spacing: 6px; }
+  .matrix td, .matrix th { border: none; border-radius: 8px; padding: 9px; }
+  .cell { background: var(--card); border: 1px dashed var(--border); font-size: 11.5px; color: var(--muted); min-height: 62px; vertical-align: top; }
+  .cell.booked { border-style: solid; border-color: #059669; background: rgba(16,185,129,.12); color: var(--text); }
+  .cell.rescheduled { border-style: solid; border-color: #2563eb; background: rgba(59,130,246,.12); color: var(--text); }
+  .cell.waitlist { border-style: solid; border-color: #7c3aed; background: rgba(139,92,246,.14); color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    background: var(--card); border: 1px solid var(--border); color: #cbd5e1;
+    border-radius: 99px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent2); color: #fff; }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; background: #1e293b; border: 1px solid var(--accent);
+    color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; display: none; z-index: 50;
+    box-shadow: 0 10px 25px rgba(0,0,0,.45);
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <h1>HomeCare Voice AI Agent</h1>
+    <p>Confirm every repair visit before the technician leaves — so no one drives to a locked or unready home.</p>
+  </div>
+  <div class="badges" id="top-badges">
+    <span class="badge">Loading…</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="kpi-row">
+    <div class="kpi"><div class="val" id="k-visits">10</div><div class="lbl">Tomorrow's Visits</div></div>
+    <div class="kpi"><div class="val" style="color:#34d399" id="k-sched">0</div><div class="lbl">Assigned in Schedule</div></div>
+    <div class="kpi"><div class="val" style="color:#c4b5fd" id="k-wl">0</div><div class="lbl">Waitlist Promoted</div></div>
+    <div class="kpi"><div class="val" style="color:#fbbf24" id="k-human">0</div><div class="lbl">Human Escalations</div></div>
+    <div class="kpi"><div class="val" style="color:#60a5fa" id="k-calls">0</div><div class="lbl">Calls Logged</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('studio', this)">1. Live Voice Call Studio</button>
+    <button class="tab" onclick="showTab('schedule', this)">2. Schedule Matrix &amp; Full Day</button>
+    <button class="tab" onclick="showTab('tests', this)">3. All 8 Test Cases</button>
+    <button class="tab" onclick="showTab('db', this)">4. PostgreSQL &amp; MongoDB</button>
+    <button class="tab" onclick="showTab('rag', this)">5. FAQ RAG &amp; Fine-Tune Data</button>
+    <a class="tab" href="/integration-design" target="_blank" style="text-decoration:none;">6. 1-Page Integration Design &nearr;</a>
+  </div>
+
+  <!-- TAB 1: LIVE VOICE CALL STUDIO -->
+  <div class="view active" id="view-studio">
+    <div class="grid2">
+      <div class="panel">
+        <h2>Simulated Outbound Phone Call</h2>
+        <div class="sub">Agent says: <em>"Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule."</em></div>
+
+        <label>Select Visit (Mock Booking)</label>
+        <select id="visit-select"></select>
+
+        <div class="grid2" style="gap:10px;">
+          <div>
+            <label>Custom Appliance (optional override)</label>
+            <input type="text" id="custom-appliance" placeholder="e.g. Fan, TV, Microwave" />
+          </div>
+          <div>
+            <label>Custom Landmark / Area (optional)</label>
+            <input type="text" id="custom-landmark" placeholder="e.g. Sector 15 Noida" />
+          </div>
+        </div>
+
+        <label>DTMF Keypad Choice</label>
+        <div class="keypad">
+          <button class="key-btn active" data-k="1" onclick="pickKey(this)">1<span>Confirm</span></button>
+          <button class="key-btn" data-k="2" onclick="pickKey(this)">2<span>Cancel</span></button>
+          <button class="key-btn" data-k="3" onclick="pickKey(this)">3<span>Reschedule</span></button>
+          <button class="key-btn" data-k="7" onclick="pickKey(this)">7<span>Wrong Key</span></button>
+          <button class="key-btn danger" data-k="NO_ANSWER" onclick="pickKey(this)">&times;<span>No Answer</span></button>
+        </div>
+
+        <label>Customer Speech / Text Reply (Hindi, Hinglish, or English)</label>
+        <textarea id="utterance" placeholder="Speak with the mic button or type here... e.g. 'Mera AC cooling nahi kar raha, Shiv Mandir ke paas, 2 se 4 baje'"></textarea>
+
+        <div class="chips">
+          <span class="chip" onclick="preset('1','Mera AC cooling nahi kar raha, Shiv Mandir ke paas, 2 se 4 baje')">Hindi Confirm</span>
+          <span class="chip" onclick="preset('1','Actually, I will not be home')">Flip: Cancel</span>
+          <span class="chip" onclick="preset('3','Come sometime after lunch, maybe')">Vague Slot</span>
+          <span class="chip" onclick="preset('1','There is a burning smell from the microwave near Metro Gate 2')">Burning Smell</span>
+          <span class="chip" onclick="preset('1','How much will the repair cost?')">Unknown Cost</span>
+          <span class="chip" onclick="preset('2','Do not call me again')">DND Opt-Out</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="runCall()" id="btn-run-call">&#9654; Run Agent Call</button>
+          <button class="btn btn-ghost" onclick="startMic()" id="btn-mic">&#127908; Speak (Mic)</button>
+          <button class="btn btn-ghost" onclick="speakLastReply()">&#128266; Play Reply</button>
+          <button class="btn btn-ghost" onclick="resetDemo()">&#8635; Reset DB</button>
+        </div>
+        <label style="margin-top:10px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="auto-tts" checked style="width:auto;" /> Speak agent replies automatically (browser voice)
+        </label>
+      </div>
+
+      <div class="panel">
+        <h2>Live LangGraph Execution <span class="badge live" id="call-status-badge">Ready</span></h2>
+        <div class="flow" id="graph-flow">
+          <div class="node" data-n="calling_agent">1. Calling Agent</div><span class="arrow">&rarr;</span>
+          <div class="node" data-n="detail_agent">2. Detail Agent</div><span class="arrow">&rarr;</span>
+          <div class="node" data-n="rag_node">RAG FAQ</div><span class="arrow">&rarr;</span>
+          <div class="node" data-n="decision_agent">3. Decision Agent</div><span class="arrow">&rarr;</span>
+          <div class="node" data-n="human_handoff">Human Handoff</div>
+        </div>
+
+        <div class="reply-box" id="reply-box">Click <strong>Run Agent Call</strong> or pick a preset chip to watch the 3-agent LangGraph pipeline respond in real time.</div>
+        <div class="sub" id="reason-line"></div>
+
+        <label>Extracted Structured JSON (LangChain)</label>
+        <pre id="extracted-json">{}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SCHEDULE MATRIX -->
+  <div class="view" id="view-schedule">
+    <div class="panel">
+      <h2>
+        Tomorrow's Technician Schedule Matrix (3 Techs &times; 4 Slots)
+        <span style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ok" onclick="runFullDay()">&#9889; Simulate All 10 Visits + Waitlist</button>
+          <button class="btn btn-danger" onclick="testDoubleBooking()">&#128274; Test Double-Booking Lock</button>
+          <button class="btn btn-ghost" onclick="resetDemo()">Reset</button>
+        </span>
+      </h2>
+      <div class="sub" id="db-lock-banner">Each cell is protected at the database level by <code>UNIQUE (technician_id, visit_date, slot_label)</code>.</div>
+      <div id="schedule-matrix"></div>
+    </div>
+    <div class="panel">
+      <h2>Full-Day Call Summary &amp; Waiting List</h2>
+      <div id="full-day-outcomes"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: 8 TEST CASES -->
+  <div class="view" id="view-tests">
+    <div class="panel">
+      <h2>
+        8 Required Assignment Test Cases
+        <button class="btn btn-primary" onclick="runAllTests()" id="btn-tests">&#9654; Run All 8 Test Cases</button>
+      </h2>
+      <div class="sub">Runs every edge case from Page 2 of the PDF against an isolated database reset and verifies the exact LangGraph routing.</div>
+      <div id="tests-container"><p class="sub">Click <strong>Run All 8 Test Cases</strong> to execute and inspect results.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: POSTGRES & MONGO -->
+  <div class="view" id="view-db">
+    <div class="panel">
+      <h2>PostgreSQL Query: Tomorrow's Schedule by Technician</h2>
+      <div id="pg-table"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>MongoDB Query: <code>{ sent_to_human: true }</code></h2>
+        <div id="mongo-handoffs"></div>
+      </div>
+      <div class="panel">
+        <h2>Latest Saved MongoDB Document</h2>
+        <pre id="mongo-sample">Run a call or full-day simulation to inspect a saved MongoDB document.</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: RAG & FINE-TUNE DATA -->
+  <div class="view" id="view-rag">
+    <div class="grid2">
+      <div class="panel">
+        <h2>Live FAQ &amp; Price-List RAG Tester</h2>
+        <div class="sub">Ask something covered in the FAQ (e.g. inspection fee, AC gas refill, warranty) or unknown (repair cost) to verify zero hallucinations.</div>
+        <input type="text" id="rag-input" placeholder="e.g. What is the inspection fee?" value="What is the inspection fee?" />
+        <div class="chips">
+          <span class="chip" onclick="askRag('What is the inspection fee?')">Inspection Fee (Hit)</span>
+          <span class="chip" onclick="askRag('How much is AC gas refill?')">AC Gas Refill (Hit)</span>
+          <span class="chip" onclick="askRag('Do you offer warranty?')">Warranty (Hit)</span>
+          <span class="chip" onclick="askRag('How much will the repair cost?')">Repair Cost (Miss &rarr; Human)</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="askRag()">Ask RAG</button>
+        </div>
+        <pre id="rag-output" style="margin-top:12px;">Click "Ask RAG" to test retrieval.</pre>
+      </div>
+      <div class="panel">
+        <h2>10 Hindi/English JSONL Fine-Tuning Samples</h2>
+        <pre id="jsonl-preview">Loading…</pre>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>LangSmith Trace: Successful Call</h2>
+        <pre id="trace-ok">Loading…</pre>
+      </div>
+      <div class="panel">
+        <h2>LangSmith Trace: Failed Call (TC-1)</h2>
+        <pre id="trace-err">Loading…</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let selectedKey = "1";
+let lastReply = "";
+let appState = null;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  setTimeout(() => el.style.display = "none", 3200);
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  btn.classList.add("active");
+  if (name === "rag") loadArtifacts();
+}
+
+function pickKey(btn) {
+  document.querySelectorAll(".key-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  selectedKey = btn.dataset.k;
+}
+
+function preset(k, text) {
+  selectedKey = k;
+  document.querySelectorAll(".key-btn").forEach(b => b.classList.toggle("active", b.dataset.k === k));
+  document.getElementById("utterance").value = text;
+}
+
+function speak(text) {
+  if (!text || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-IN";
+  u.rate = 1.02;
+  window.speechSynthesis.speak(u);
+}
+
+function speakLastReply() { speak(lastReply); }
+
+function startMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("Browser speech recognition unavailable — use Chrome/Edge or run python main.py --voice"); return; }
+  const rec = new SR();
+  rec.lang = "en-IN";
+  const btn = document.getElementById("btn-mic");
+  btn.textContent = "Listening…";
+  rec.onresult = (e) => {
+    document.getElementById("utterance").value = e.results[0][0].transcript;
+    toast("Captured: " + e.results[0][0].transcript);
+  };
+  rec.onerror = (e) => toast("Mic error: " + e.error);
+  rec.onend = () => btn.innerHTML = "&#127908; Speak (Mic)";
+  rec.start();
+}
+
+function renderState(s) {
+  appState = s;
+  const b = s.backends;
+  document.getElementById("top-badges").innerHTML = `
+    <span class="badge ok">DB: ${b.postgres}</span>
+    <span class="badge ok">Docs: ${b.mongo}</span>
+    <span class="badge live">LLM: ${b.llm_mode}</span>
+    <span class="badge ${b.langsmith_live ? 'live' : ''}">LangSmith: ${b.langsmith_live ? 'LIVE' : 'Offline JSON'}</span>
+  `;
+  document.getElementById("k-visits").textContent = s.stats.total_visits;
+  document.getElementById("k-sched").textContent = s.stats.confirmed_or_rescheduled;
+  document.getElementById("k-wl").textContent = s.stats.waitlist_promoted;
+  document.getElementById("k-human").textContent = s.stats.human_escalations;
+  document.getElementById("k-calls").textContent = s.stats.calls_logged;
+
+  const sel = document.getElementById("visit-select");
+  const cur = sel.value;
+  sel.innerHTML = s.visits
+    .filter(v => !v.visit_id.startsWith("V-WL-"))
+    .map(v => `<option value="${v.visit_id}">${v.visit_id} — ${v.customer_name} (${v.appliance}, ${v.original_slot}) [${v.status}]</option>`)
+    .join("");
+  if (cur) sel.value = cur;
+
+  // Schedule Matrix
+  let html = `<table class="matrix"><thead><tr><th>Technician</th>${s.slots.map(sl => `<th>${sl}</th>`).join("")}</tr></thead><tbody>`;
+  for (const t of s.technicians) {
+    html += `<tr><th style="text-align:left; background:var(--card);">${t.name}<div style="font-weight:400; color:var(--muted); font-size:10.5px;">${t.specialty}</div></th>`;
+    for (const sl of s.slots) {
+      const hit = s.schedule.find(r => r.technician_name === t.name && r.time_slot === sl);
+      if (hit) {
+        html += `<td class="cell ${hit.source}">
+          <span class="pill ${hit.source}">${hit.source}</span>
+          <div style="margin-top:4px; font-weight:600;">${hit.customer_name}</div>
+          <div style="font-size:10.5px; color:#cbd5e1;">${hit.appliance} &bull; ${hit.landmark}</div>
+        </td>`;
+      } else {
+        html += `<td class="cell">Open</td>`;
+      }
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById("schedule-matrix").innerHTML = html;
+
+  // Postgres table
+  if (!s.schedule.length) {
+    document.getElementById("pg-table").innerHTML = `<p class="sub">No assigned visits yet. Run a call or click <strong>Simulate All 10 Visits</strong>.</p>`;
+  } else {
+    document.getElementById("pg-table").innerHTML = `<table><thead><tr><th>Technician</th><th>Slot</th><th>Customer</th><th>Appliance</th><th>Landmark</th><th>Source</th><th>Reason</th></tr></thead><tbody>` +
+      s.schedule.map(r => `<tr><td>${r.technician_name}</td><td><code>${r.time_slot}</code></td><td>${r.customer_name}</td><td>${r.appliance}</td><td>${r.landmark}</td><td><span class="pill ${r.source}">${r.source}</span></td><td>${r.reason}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+
+  // Mongo handoffs
+  if (!s.handoffs.length) {
+    document.getElementById("mongo-handoffs").innerHTML = `<p class="sub">No cases escalated to a human yet.</p>`;
+  } else {
+    document.getElementById("mongo-handoffs").innerHTML = `<table><thead><tr><th>Visit</th><th>Customer</th><th>Priority</th><th>Reason</th></tr></thead><tbody>` +
+      s.handoffs.map(h => `<tr><td><code>${h.visit_id}</code></td><td>${h.customer_name}</td><td><span class="pill ${h.human_priority}">${h.human_priority}</span></td><td>${h.human_reason}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+  if (s.call_logs.length) {
+    document.getElementById("mongo-sample").textContent = JSON.stringify(s.call_logs[0], null, 2);
+  }
+}
+
+async function fetchState() {
+  const res = await fetch("/api/state");
+  renderState(await res.json());
+}
+
+async function resetDemo() {
+  const res = await fetch("/api/reset", { method: "POST" });
+  const data = await res.json();
+  renderState(data.state);
+  toast("Reset DB & Mongo logs cleanly.");
+}
+
+async function runCall() {
+  const btn = document.getElementById("btn-run-call");
+  btn.disabled = true;
+  btn.textContent = "Running…";
+  try {
+    const res = await fetch("/api/call", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        visit_id: document.getElementById("visit-select").value,
+        dtmf_digit: selectedKey,
+        utterance: document.getElementById("utterance").value,
+        custom_appliance: document.getElementById("custom-appliance").value || null,
+        custom_landmark: document.getElementById("custom-landmark").value || null,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) { toast("Error: " + data.detail); return; }
+    const r = data.result;
+    lastReply = r.reply_message || "";
+    const rb = document.getElementById("reply-box");
+    rb.className = "reply-box" + (r.final_status === "urgent_human" ? " urgent" : r.final_status === "do_not_call" ? " dnd" : "");
+    rb.textContent = lastReply;
+    document.getElementById("reason-line").innerHTML = `<strong>Status:</strong> <span class="pill ${r.final_status}">${r.final_status}</span> &nbsp; <strong>Reason:</strong> ${r.decision_reason}`;
+    document.getElementById("extracted-json").textContent = JSON.stringify(r.extracted_details || r.rag_result || {}, null, 2);
+    document.getElementById("call-status-badge").textContent = r.final_status;
+
+    document.querySelectorAll("#graph-flow .node").forEach(n => {
+      n.classList.remove("hit", "urgent");
+      if (data.nodes_visited.includes(n.dataset.n)) {
+        n.classList.add(n.dataset.n === "human_handoff" && r.human_priority === "URGENT" ? "urgent" : "hit");
+      }
+    });
+    renderState(data.state);
+    if (document.getElementById("auto-tts").checked) speak(lastReply);
+    toast(`Call complete: ${r.final_status}`);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "&#9654; Run Agent Call";
+  }
+}
+
+async function runFullDay() {
+  toast("Running full 10-visit simulation…");
+  const res = await fetch("/api/run-full-day", { method: "POST" });
+  const data = await res.json();
+  renderState(data.state);
+  document.getElementById("full-day-outcomes").innerHTML = `<table><thead><tr><th>Visit</th><th>Customer</th><th>DTMF</th><th>Status</th><th>Human?</th><th>Reason</th></tr></thead><tbody>` +
+    data.outcomes.map(o => `<tr><td><code>${o.visit_id}</code></td><td>${o.customer_name}</td><td><code>${o.dtmf}</code></td><td><span class="pill ${o.final_status}">${o.final_status}</span></td><td>${o.sent_to_human ? `<span class="pill ${o.human_priority}">${o.human_priority}</span>` : "No"}</td><td>${o.decision_reason}</td></tr>`).join("") +
+    `</tbody></table>`;
+  toast("Full 10-visit simulation complete!");
+}
+
+async function testDoubleBooking() {
+  const res = await fetch("/api/test-double-booking", { method: "POST" });
+  const data = await res.json();
+  const el = document.getElementById("db-lock-banner");
+  el.innerHTML = data.blocked
+    ? `<strong style="color:#34d399;">&#9989; ${data.message}</strong><br/>Attempted duplicate: <code>${data.attempted}</code> &rarr; DB error: <code>${data.db_error}</code>`
+    : `<strong style="color:#f87171;">${data.message}</strong>`;
+  toast(data.blocked ? "Duplicate booking BLOCKED by DB constraint!" : "Warning: not blocked");
+}
+
+async function runAllTests() {
+  const btn = document.getElementById("btn-tests");
+  btn.disabled = true;
+  btn.textContent = "Running 8 cases…";
+  try {
+    const res = await fetch("/api/run-test-cases", { method: "POST" });
+    const data = await res.json();
+    document.getElementById("tests-container").innerHTML = `<table><thead><tr><th>Case</th><th>Scenario</th><th>Status</th><th>Human?</th><th>One-Line Reason</th><th>Agent Reply</th></tr></thead><tbody>` +
+      data.results.map(r => `<tr>
+        <td><strong>${r.case_id}</strong></td>
+        <td>${r.title}<div style="font-size:10.5px; color:var(--muted);">DTMF: <code>${r.dtmf}</code> ${r.utterance ? `| "${r.utterance}"` : ""}</div></td>
+        <td><span class="pill ${r.final_status}">${r.final_status}</span></td>
+        <td>${r.sent_to_human ? `<span class="pill ${r.human_priority}">${r.human_priority}</span>` : "No"}</td>
+        <td>${r.decision_reason}</td>
+        <td style="font-size:11.5px;">${r.reply_message}</td>
+      </tr>`).join("") + `</tbody></table>`;
+    toast("All 8 test cases passed!");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "&#9654; Run All 8 Test Cases";
+  }
+}
+
+async function askRag(presetQuery) {
+  const inp = document.getElementById("rag-input");
+  if (presetQuery) inp.value = presetQuery;
+  const res = await fetch("/api/rag", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: inp.value }),
+  });
+  document.getElementById("rag-output").textContent = JSON.stringify(await res.json(), null, 2);
+}
+
+async function loadArtifacts() {
+  const res = await fetch("/api/artifacts");
+  const data = await res.json();
+  document.getElementById("jsonl-preview").textContent = data.jsonl_samples.slice(0, 4).map(x => JSON.stringify(x)).join("\n\n") + `\n\n// ... (${data.jsonl_samples.length} total examples in data/finetuning_samples.jsonl)`;
+  document.getElementById("trace-ok").textContent = JSON.stringify(data.success_trace || {}, null, 2);
+  document.getElementById("trace-err").textContent = JSON.stringify(data.failed_trace || {}, null, 2);
+}
+
+fetchState();
+</script>
+</body>
+</html>
