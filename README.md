@@ -1,47 +1,52 @@
-# HomeCare Voice AI Agent (AI/ML Intern Assignment)
+# HomeCare Voice AI Agent
 
-> **Project Motto:** Confirm every repair visit before the technician leaves — so no one drives to a locked or unready home.
+A simulated repair service calls customers before dispatching technicians. The agent confirms, cancels or reschedules a visit, answers questions from a service FAQ and hands unclear requests to a person.
 
-A complete, runnable **LangGraph + LangChain + RAG + PostgreSQL + MongoDB + LangSmith** Voice AI Agent system for a home appliance repair service (**10 booked visits**, **3 technicians**, **4 waiting-list customers**), including **Text-to-Speech (TTS)**, **Speech-to-Text (STT)**, an optional **Twilio/Exotel telephony webhook server**, **all 8 required test cases**, **10 Hindi/English JSONL fine-tuning samples**, and a **1-page integration design**.
+**[Demo video · 2m 50s · 442 MB](https://github.com/Prabirprojects/voice-ai-repair-agent/releases/tag/v1.0-demo)** · [LangGraph workflow](src/graph.py) · [FAQ retrieval](src/rag.py) · [Tests](tests/test_cases.py)
 
----
+## Try a change of mind
 
-## One-Click Interactive Demo (Best for Reviewers!)
+Select a booking in the call studio, press **1** to confirm and then say **“Actually, I will not be home.”** Check that the final decision changes to cancellation and inspect the waiting list. Then try a fully booked slot to see how the database prevents a second booking.
 
-Double-click **`start_demo.bat`** on Windows (or run `python app.py`) — it opens the **HomeCare Voice AI Control Center** automatically at `http://127.0.0.1:8000`:
+The demo includes **10 booked visits, 3 technicians and 4 waiting customers**. It supports Hindi and English. The local simulation can use a rule-based parser, SQLite and JSON storage without cloud credentials. Optional integrations are described below.
 
-- **Live Voice Call Studio:** Pick any booking (or override appliance/landmark freely), press real **DTMF keys (`1`, `2`, `3`, `7`, No Answer)**, **speak via browser mic** in Hindi/English, hear replies via TTS, and watch the **LangGraph nodes light up live** alongside the extracted JSON.
-- **Schedule Matrix & Full Day:** One-click simulation of all **10 visits + 3 technicians + 4 waitlist**, plus a live **"Test Double-Booking Lock"** button proving the DB `UNIQUE` constraint blocks duplicate slots atomically.
-- **All 8 Test Cases Runner:** Run all 8 required PDF test cases with one click and inspect Pass/Status badges, reasons, and replies.
-- **PostgreSQL & MongoDB Inspector:** View the live schedule SQL query output, `db.call_logs.find({ sent_to_human: true })`, and raw MongoDB JSON documents.
-- **FAQ RAG, 10 JSONL Samples, LangSmith Traces & 1-Page Integration Design:** Built right into tabs!
+## Set up locally
 
-## Quick Start (Windows PowerShell)
+Run these commands in a fresh Python environment. On Windows, use PowerShell.
 
 ```powershell
-cd C:\voice_ai_agent
-.\.venv\Scripts\activate
-
-# 0. Launch the Interactive Web Control Center (recommended!)
+git clone https://github.com/Prabirprojects/voice-ai-repair-agent.git
+cd voice-ai-repair-agent
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
-
-# 1. Run full CLI simulation (10 visits + 4 waitlist) + all 8 test cases + DB constraint check
-python main.py --demo
-
-# 2. Run automated pytest verification suite
-pytest -v
-
-# 3. Interactive text simulator
-python main.py --interactive
-
-# 4. Interactive LIVE voice simulator (uses TTS pyttsx3 + microphone STT)
-python main.py --voice
-
-# 5. Process a recorded WAV audio file via STT
-python main.py --wav sample_customer.wav
 ```
 
-### Optional: Real PostgreSQL, MongoDB, LLM & LangSmith Cloud
+On macOS or Linux, activate the environment with `source .venv/bin/activate`. PyAudio may require PortAudio development files if pip builds it from source.
+
+Open [the local control center](http://127.0.0.1:8000) after the server starts. Stop it with Ctrl+C before running a separate simulation.
+
+| View | What to try |
+| --- | --- |
+| Call studio | Use the keypad, microphone or a simulated no-answer event. Compare the extracted fields with the graph route. |
+| Schedule | Run the day simulation and inspect the double-booking check. |
+| Test runner | Inspect the expected and actual outcomes for the eight assignment scenarios. |
+| Data and traces | Compare schedule records with call logs, FAQ matches and handoffs. |
+
+## Command line
+
+From the repository root, run one command at a time with the virtual environment active.
+
+```bash
+python main.py --demo          # Simulate the day and check booking constraints
+python -m pytest -v            # Run the automated tests
+python main.py --interactive   # Text input
+python main.py --voice         # Microphone and spoken replies
+python main.py --wav sample_customer.wav  # Supply your own WAV file
+```
+
+## Optional database, model and tracing integrations
 Copy `.env.example` to `.env`:
 ```powershell
 Copy-Item .env.example .env
@@ -63,7 +68,7 @@ Copy-Item .env.example .env
 ## Project Structure
 
 ```text
-C:\voice_ai_agent\
+voice-ai-repair-agent/
 ├── app.py                         # Interactive Web Control Center (FastAPI + browser UI)
 ├── start_demo.bat                 # One-click Windows launcher for the Control Center
 ├── static/
@@ -126,7 +131,7 @@ C:\voice_ai_agent\
 
 ---
 
-## Test Cases Covered (All 8/8)
+## Eight test scenarios
 
 1. **Presses `7`** → Saved as `wrong_key`, polite reprompt, queued for retry.
 2. **Does not answer** → Saved as `no_answer`, queued for retry, slot kept provisional.
@@ -139,7 +144,7 @@ C:\voice_ai_agent\
 
 ---
 
-## 20-Minute Review Walkthrough Notes
+## Code guide
 - **LangGraph routing:** See `src/graph.py` and `docs/flow_diagram.md`.
 - **LangChain structured output & HI/EN handling:** See `src/llm.py` (`EXTRACTION_PROMPT` + `RepairDetails` schema).
 - **Grounded RAG & honest miss:** See `src/rag.py` and `data/faq_and_prices.md` (standard fees included; open-ended/PCB/compressor costs intentionally absent).
